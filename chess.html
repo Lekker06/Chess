@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess vs Stockfish</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff;--card:#efefef;--text:#000;--muted:#555;--light:#cbb9d4;--dark:#6b4a78;--dot:rgba(0,0,0,.4);--accent:#000}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#000;--card:#1a1a1a;--text:#fff;--muted:#aaa;--accent:#fff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#000;--card:#1a1a1a;--text:#fff;--muted:#aaa;--accent:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{min-height:100dvh;box-sizing:border-box;padding:12px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:center}
+h1{margin:0;font-size:1.3rem}
+#board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));width:min(calc(100vw - 390px),calc(100dvh - 40px));aspect-ratio:1;container-type:inline-size;border:3px solid var(--text);box-sizing:content-box;touch-action:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;font-size:15cqw;cursor:pointer;user-select:none;line-height:1;min-width:0;min-height:0;overflow:hidden}
+.sq.l{background:var(--light)}.sq.d{background:var(--dark)}
+.sq.sel,.sq.last{box-shadow:inset 0 0 0 .6cqw #000,inset 0 0 0 1.2cqw #fff}
+.sq.hint::after{content:"";width:28%;height:28%;border-radius:50%;background:var(--dot);position:absolute}
+.sq.capt::after{display:none}
+.w{color:#fff;-webkit-text-stroke:0;text-shadow:none}.b{color:#111;text-shadow:none}
+.panel{background:var(--card);border-radius:10px;padding:14px;width:min(92vw,300px);display:flex;flex-direction:column;gap:10px;align-self:flex-start}
+label{font-size:.8rem;color:var(--muted);display:block;margin-bottom:3px}
+select,button,input{font:inherit;width:100%;padding:8px;border-radius:6px;border:1px solid var(--muted);background:var(--bg);color:var(--text);box-sizing:border-box}
+button{background:var(--accent);color:var(--bg);border:0;cursor:pointer}button.sec{background:var(--bg);color:var(--text);border:1px solid var(--muted)}
+.row{display:flex;gap:8px}
+#set{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20}#set[hidden]{display:none}
+.card{background:var(--card);border-radius:10px;padding:16px;width:min(92vw,340px);max-height:88dvh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top button{width:auto;padding:6px 12px;font-size:1.1rem}
+@media (max-width:760px){#board{width:calc(100vw - 30px)}.panel{width:calc(100vw - 30px)}}
+.lab{position:absolute;font-size:2.4cqw;font-weight:700;line-height:1;pointer-events:none}.lab.r{top:.6cqw;left:.7cqw}.lab.f{bottom:.6cqw;right:.7cqw}
+.sq.l .lab{color:var(--dark)}.sq.d .lab{color:var(--light)}
+.dragsrc{color:transparent!important;text-shadow:none!important}
+body[data-ps=flat] .w{color:#fbf7ef;text-shadow:none}body[data-ps=flat] .b{color:#26262b;text-shadow:none}
+body[data-ps=hollow] .w{color:#000;text-shadow:none}body[data-ps=hollow] .b{color:#000;text-shadow:none}
+:root:root:root{--bg:#09090b;--card:#0e0e11;--text:#eaeaea;--muted:#8a8a8a;--accent:#eaeaea;color-scheme:dark}
+body{font-family:ui-monospace,"JetBrains Mono",SFMono-Regular,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em}
+#moves,.lab,.sq{text-transform:none;letter-spacing:0}
+.wrap{max-width:1400px;margin:0 auto;gap:14px 28px}
+.hdr{width:100%;max-width:1100px;display:flex;flex-direction:column;gap:8px;font-size:.85rem}
+.ln{display:flex;align-items:center;gap:12px}.ln i{font-style:normal;color:#4a4a4f;width:2.4em;flex:none;font-size:.75rem}
+.ln>span{flex:1}.ln>span+span{text-align:right}.ctr{text-align:center;font-size:1rem}
+.chip{background:#f0f0f0;color:#09090b;padding:5px 9px;font-weight:700;display:inline-block}
+#status{font-weight:400}
+#board{border:1px solid #cfcfcf;outline:1px solid #555;outline-offset:5px;margin:6px;width:min(calc(100vw - 360px),calc(100dvh - 170px))}
+.panel{background:transparent;border:1px solid #2a2a2e;border-radius:0;padding:12px;width:min(92vw,250px);align-self:center}
+.cap{font-size:.7rem;color:var(--muted)}
+#opn{border:0;background:none;padding:0;font-size:.8rem;line-height:1.4}
+button,button.sec{border-radius:0;text-align:left;background:transparent;color:var(--text);border:1px solid #2a2a2e;padding:13px 14px;letter-spacing:.06em}
+button:hover{background:#eaeaea;color:#09090b}
+select,input{border-radius:0;border-color:#2a2a2e}
+.card{border-radius:0;border:1px solid #cfcfcf}
+#moves{color:#bbb;font-size:.8rem;max-height:40vh}
+#moves table{width:100%;border-collapse:collapse}#moves th,#moves td{border:1px solid #2a2a2e;padding:5px 8px;text-align:left}
+#moves th{position:sticky;top:0;background:#0e0e11;color:var(--muted);font-size:.7rem;font-weight:400}#moves td:first-child{color:var(--muted);width:2.5em}
+html,body{height:100%;overflow:hidden}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr);gap:10px 20px;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:none;margin:0;padding:12px 16px;box-sizing:border-box;align-items:stretch;min-height:0}
+.hdr{grid-column:1/-1;max-width:none;font-size:clamp(.7rem,1.5vw,.9rem)}
+.stage{container-type:size;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0}
+#board{width:min(100cqw,100cqh);margin:0;box-sizing:border-box;outline:none;border:1px solid #cfcfcf}
+.panel{width:auto;align-self:stretch;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.btns{display:flex;flex-direction:column;gap:8px}
+input[type=color]{height:40px;padding:3px;cursor:pointer}
+.side{display:flex;gap:6px}.side button{flex:1;padding:10px 2px;font-size:.68rem;text-align:center}button.on{background:#eaeaea;color:#09090b}
+.sq.capt::after{display:none}.sq.capt{outline:.8cqw solid rgba(0,0,0,.5);outline-offset:-.8cqw}
+#moves{flex:1;min-height:0;max-height:none;overflow:auto}
+@media (max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;padding:8px;gap:8px}.panel{max-height:36dvh;padding:8px;gap:6px}.btns{flex-direction:row}.btns button{flex:1;padding:10px 4px;font-size:.68rem;text-align:center}}
+#status{font-weight:600}#opn{font-size:.95rem;padding:8px;border-left:4px solid var(--text);background:var(--bg)}#eng{font-size:.8rem;color:var(--muted)}
+#moves{font-size:.85rem;max-height:120px;overflow:auto;color:var(--muted)}
+#opn{border:0;background:none;padding:0;font-size:.8rem}#status{font-weight:400}#moves{max-height:none;color:#bbb;font-size:.8rem}
+svg.px{width:100%;height:100%;pointer-events:none}.dragsrc svg{opacity:0}
+body[data-ps=neon] .w{color:#fff;text-shadow:0 0 .08em #0ff,0 0 .2em #0ff}body[data-ps=neon] .b{color:#150020;text-shadow:0 0 .06em #f0f,0 0 .18em #f0f,0 0 .02em #fff}
+body[data-ps=wood] .w{color:#f3dfb0;text-shadow:none}body[data-ps=wood] .b{color:#3b2412;text-shadow:none}
+body[data-ps=letters] .sq{font-size:8.4cqw;font-family:Georgia,serif;font-weight:700}
+body.ascii{background:#00006e}
+body.ascii .sq.l{background:#3d3dad}body.ascii .sq.d{background:#00008b}
+body.ascii .sq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.2cqw;line-height:.9;white-space:pre;font-weight:700}
+body.ascii .w{color:#a9b8ff;text-shadow:none}body.ascii .b{color:#ee8a74;text-shadow:none}
+body.ascii #board{border:0}body.ascii .sq .lab{color:#9aa6ff;font-size:2.4cqw;line-height:1}
+body.ascii .sq.hint::after{background:#a9b8ff}body.ascii .sq.capt{outline-color:#a9b8ff}
+body.ascii .sq.sel,body.ascii .sq.last{box-shadow:inset 0 0 0 .6cqw #a9b8ff}
+body.ascii .panel{border-color:#6b6bd6}
+.capbox{display:flex;flex-direction:column;gap:4px}.caprow{display:flex;align-items:center;flex-wrap:wrap;min-height:1.7em;gap:0}.caprow .cp{display:inline-flex;width:1.35em;height:1.35em;font-size:1.3rem;line-height:1;align-items:center;justify-content:center;margin-right:-.3em}.caprow .cp svg.px{width:100%;height:100%}.caprow .adv{margin-left:.9em;font-size:.8rem;color:var(--muted)}.caprow:empty::before{content:'—';color:#4a4a4f}
+body[data-ps=flat] .w,body[data-ps=hollow] .w,body[data-ps=hollow] .b,body[data-ps=neon] .w,body[data-ps=wood] .w,body.ascii .w{-webkit-text-stroke:0}
+.sq .lab{text-shadow:none!important;-webkit-text-stroke:0!important;paint-order:normal}
+.sq,.cp{box-sizing:border-box}
+button:disabled{opacity:.35;cursor:default}.nav{display:flex;gap:8px}.nav button{flex:1;text-align:center}@media (max-width:760px){.nav{flex:1.2}}</style></head><body>
+<div class="wrap">
+<div class="hdr"><div class="ln"><i>01</i><span><b class="chip" id="hside">YOU: WHITE</b></span><span><span id="helo">ELO 1200</span> <b class="chip" id="heng">ENGINE LOADING</b></span></div><div class="ln"><i>02</i><span id="hmove">MOVE 1</span><span id="status">Loading…</span></div></div>
+<div class="stage"><div id="board"></div></div>
+<div class="panel"><div class="cap">PLAY AS</div><div class="side"><button class="sec" data-s="w">[WHITE]</button><button class="sec" data-s="b">[BLACK]</button><button class="sec" data-s="r">[RANDOM]</button></div><div class="cap">YOUR ACTIONS</div><div id="opn">Opening: —</div><div class="btns"><button class="sec" id="undo">[UNDO]</button><button class="sec" id="resign">[RESIGN]</button><button class="sec" id="flip">[FLIP]</button><button class="sec" id="gear" title="Settings" aria-label="Settings">[SETTINGS ⚙]</button><div class="nav"><button class="sec" id="first" title="Start of game (Home)" aria-label="Start of game">⏮</button><button class="sec" id="back" title="Previous move (←)" aria-label="Previous move">◀</button><button class="sec" id="fwd" title="Next move (→)" aria-label="Next move">▶</button><button class="sec" id="lastmv" title="Present position (End)" aria-label="Present position">⏭</button></div></div><div class="cap">CAPTURED BY YOU</div><div class="capbox"><div class="caprow" id="capme"></div></div><div class="cap">CAPTURED BY BOT</div><div class="capbox"><div class="caprow" id="capbot"></div></div><div class="cap">MOVES</div><div id="moves"></div></div>
+<div id="set" hidden><div class="card"><div class="top"><b>Settings</b><button id="x" class="sec" aria-label="Close">✕</button></div>
+ <div id="eng">Engine: starting…</div>
+ <div><label>I play</label><select id="side"><option value="w">White</option><option value="b">Black</option></select></div>
+ <div><label>Opening the bot should play</label><select id="opening"></select></div>
+ <div class="row"><div style="flex:1"><label>Board</label><select id="bt"></select></div><div style="flex:1"><label>Pieces</label><select id="ps"></select></div></div>
+ <div class="row"><div style="flex:1"><label>Light squares</label><input type="color" id="cl" value="#d6d6d6"></div><div style="flex:1"><label>Dark squares</label><input type="color" id="cd" value="#6a6a6a"></div></div>
+ <div><label>Bot strength: Elo <b id="sv">1200</b></label><input id="skill" type="range" min="800" max="2800" step="50" value="1200"></div>
+ <button id="new">New game</button>
+ <button class="sec" id="rand">🎲 Suggest an opening</button>
+ <div id="suggest" style="font-size:.85rem"></div>
+ <button class="sec" id="ascii">[ASCII MODE: OFF]</button>
+ </div></div></div>
+<script>document.addEventListener("contextmenu",function(e){e.preventDefault();});</script>
+<script>
+const OPENINGS={
+ w:{"Italian Game":"e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3","Ruy Lopez":"e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7","Queen's Gambit":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7","London System":"d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6","English Opening":"c4 e5 Nc3 Nf6 Nf3 Nc6 g3","King's Gambit":"e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5","Scotch Game":"e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5"},
+ b:{"Sicilian Najdorf":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6","French Defense":"e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3","Caro-Kann":"e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6","King's Indian":"d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O","Queen's Gambit Declined":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O","Scandinavian":"e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6","Dutch Defense":"d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O","Nimzo-Indian":"d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5"}
+};
+const G={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
+const $=id=>document.getElementById(id);
+let game=new Chess(),me='w',sel=null,last=null,busy=false,line=[],engine=null,useSF=false,ready=false;
+
+const EXTRA={"e4 e5":"King's Pawn Game","e4 c5":"Sicilian Defense","e4 e6":"French Defense","e4 c6":"Caro-Kann Defense","e4 d5":"Scandinavian Defense","e4 d6":"Pirc/Modern Defense","d4 d5":"Queen's Pawn Game","d4 Nf6":"Indian Defense","d4 f5":"Dutch Defense","c4":"English Opening","Nf3":"Réti Opening","f4":"Bird's Opening","g3":"King's Fianchetto Opening","b3":"Nimzo-Larsen Attack","e4 e5 Nf3":"King's Knight Opening","e4 e5 Nf3 Nc6":"Open Game","e4 e5 Nf3 Nf6":"Petrov's Defense","e4 e5 Nf3 d6":"Philidor Defense","e4 e5 Nf3 Nc6 Bc4":"Italian Game","e4 e5 Nf3 Nc6 Bc4 Nf6":"Two Knights Defense","e4 e5 Nf3 Nc6 Bb5":"Ruy Lopez","e4 e5 Nf3 Nc6 d4":"Scotch Game","e4 e5 f4":"King's Gambit","d4 d5 c4":"Queen's Gambit","d4 d5 c4 e6":"Queen's Gambit Declined","d4 d5 Bf4":"London System","d4 Nf6 Bf4":"London System","d4 Nf6 c4 g6":"King's Indian Defense","d4 Nf6 c4 e6 Nc3 Bb4":"Nimzo-Indian Defense","e4 c5 Nf3 d6":"Sicilian: Najdorf/Open","e4 e6 d4 d5":"French Defense: Main Line"};
+const norm=m=>m.replace(/[+#]/g,'');const OPN=[];
+for(const side in OPENINGS)for(const n in OPENINGS[side])OPN.push([n,OPENINGS[side][n].split(' ')]);
+for(const l in EXTRA)OPN.push([EXTRA[l],l.split(' ')]);
+const DB=`Sicilian Defense: Open|e4 c5 Nf3 d6 d4 cxd4 Nxd4
+Sicilian Defense: Najdorf Variation|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6
+Sicilian Defense: Najdorf, English Attack|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3
+Sicilian Defense: Najdorf, Poisoned Pawn|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Qb6
+Sicilian Defense: Dragon Variation|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6
+Sicilian Defense: Dragon, Yugoslav Attack|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3
+Sicilian Defense: Scheveningen Variation|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6
+Sicilian Defense: Classical Variation|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6
+Sicilian Defense: Sveshnikov Variation|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5
+Sicilian Defense: Taimanov Variation|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6
+Sicilian Defense: Kan Variation|e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6
+Sicilian Defense: Accelerated Dragon|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6
+Sicilian Defense: Alapin Variation|e4 c5 c3
+Sicilian Defense: Smith-Morra Gambit|e4 c5 d4 cxd4 c3
+Sicilian Defense: Smith-Morra Gambit Accepted|e4 c5 d4 cxd4 c3 dxc3 Nxc3
+Sicilian Defense: Closed|e4 c5 Nc3
+Sicilian Defense: Grand Prix Attack|e4 c5 Nc3 Nc6 f4
+Sicilian Defense: Wing Gambit|e4 c5 b4
+Sicilian Defense: Bowdler Attack|e4 c5 Nf3 Nc6 Bc4
+Sicilian Defense: Nyezhmetdinov-Rossolimo Attack|e4 c5 Nf3 Nc6 Bb5
+Ruy Lopez: Morphy Defense|e4 e5 Nf3 Nc6 Bb5 a6
+Ruy Lopez: Closed|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7
+Ruy Lopez: Marshall Attack|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5
+Ruy Lopez: Open|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4
+Ruy Lopez: Exchange Variation|e4 e5 Nf3 Nc6 Bb5 a6 Bxc6
+Ruy Lopez: Berlin Defense|e4 e5 Nf3 Nc6 Bb5 Nf6
+Ruy Lopez: Schliemann Defense|e4 e5 Nf3 Nc6 Bb5 f5
+Ruy Lopez: Steinitz Defense|e4 e5 Nf3 Nc6 Bb5 d6
+Ruy Lopez: Classical Defense|e4 e5 Nf3 Nc6 Bb5 Bc5
+Italian Game: Giuoco Piano|e4 e5 Nf3 Nc6 Bc4 Bc5
+Italian Game: Evans Gambit|e4 e5 Nf3 Nc6 Bc4 Bc5 b4
+Italian Game: Giuoco Pianissimo|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3
+Italian Game: Two Knights Defense|e4 e5 Nf3 Nc6 Bc4 Nf6
+Italian Game: Two Knights, Fried Liver Attack|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7
+Italian Game: Two Knights, Traxler Counterattack|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5
+Italian Game: Hungarian Defense|e4 e5 Nf3 Nc6 Bc4 Be7
+Scotch Game: Scotch Gambit|e4 e5 Nf3 Nc6 d4 exd4 Bc4
+Scotch Game: Classical Variation|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5
+Scotch Game: Mieses Variation|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5
+Four Knights Game|e4 e5 Nf3 Nc6 Nc3 Nf6
+Four Knights Game: Spanish Variation|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5
+Ponziani Opening|e4 e5 Nf3 Nc6 c3
+Petrov's Defense: Classical Attack|e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4
+Latvian Gambit|e4 e5 Nf3 f5
+Elephant Gambit|e4 e5 Nf3 d5
+Center Game|e4 e5 d4 exd4 Qxd4
+Danish Gambit|e4 e5 d4 exd4 c3
+Vienna Game|e4 e5 Nc3
+Vienna Game: Vienna Gambit|e4 e5 Nc3 Nf6 f4
+Bishop's Opening|e4 e5 Bc4
+King's Gambit Accepted|e4 e5 f4 exf4
+King's Gambit Accepted: Kieseritzky Gambit|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5
+King's Gambit Accepted: Bishop's Gambit|e4 e5 f4 exf4 Bc4
+King's Gambit Declined: Classical Variation|e4 e5 f4 Bc5
+King's Gambit Declined: Falkbeer Countergambit|e4 e5 f4 d5
+French Defense: Advance Variation|e4 e6 d4 d5 e5
+French Defense: Winawer Variation|e4 e6 d4 d5 Nc3 Bb4
+French Defense: Classical Variation|e4 e6 d4 d5 Nc3 Nf6
+French Defense: Tarrasch Variation|e4 e6 d4 d5 Nd2
+French Defense: Exchange Variation|e4 e6 d4 d5 exd5
+French Defense: Rubinstein Variation|e4 e6 d4 d5 Nc3 dxe4
+Caro-Kann Defense: Advance Variation|e4 c6 d4 d5 e5
+Caro-Kann Defense: Classical Variation|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5
+Caro-Kann Defense: Exchange Variation|e4 c6 d4 d5 exd5 cxd5
+Caro-Kann Defense: Panov-Botvinnik Attack|e4 c6 d4 d5 exd5 cxd5 c4
+Caro-Kann Defense: Two Knights Attack|e4 c6 Nf3 d5 Nc3
+Caro-Kann Defense: Fantasy Variation|e4 c6 d4 d5 f3
+Scandinavian Defense: Main Line|e4 d5 exd5 Qxd5 Nc3 Qa5
+Scandinavian Defense: Modern Variation|e4 d5 exd5 Nf6
+Scandinavian Defense: Icelandic-Palme Gambit|e4 d5 exd5 Nf6 c4 e6
+Alekhine's Defense|e4 Nf6
+Pirc Defense|e4 d6 d4 Nf6 Nc3 g6
+Modern Defense|e4 g6
+Owen's Defense|e4 b6
+Nimzowitsch Defense|e4 Nc6
+St. George Defense|e4 a6
+Queen's Gambit Accepted|d4 d5 c4 dxc4
+Queen's Gambit Accepted: Classical Defense|d4 d5 c4 dxc4 Nf3 Nf6 e3
+Queen's Gambit Declined: Exchange Variation|d4 d5 c4 e6 cxd5 exd5
+Queen's Gambit Declined: Tarrasch Defense|d4 d5 c4 e6 Nc3 c5
+Slav Defense|d4 d5 c4 c6
+Semi-Slav Defense|d4 d5 c4 c6 Nf3 Nf6 Nc3 e6
+Albin Countergambit|d4 d5 c4 e5
+Chigorin Defense|d4 d5 c4 Nc6
+Catalan Opening|d4 Nf6 c4 e6 g3
+Catalan Opening: Open Defense|d4 Nf6 c4 e6 g3 d5 Bg2 dxc4
+Trompowsky Attack|d4 Nf6 Bg5
+Torre Attack|d4 Nf6 Nf3 e6 Bg5
+Colle System|d4 d5 Nf3 Nf6 e3
+Veresov Opening|d4 d5 Nc3
+Jobava London System|d4 d5 Nc3 Nf6 Bf4
+Blackmar-Diemer Gambit|d4 d5 e4 dxe4 Nc3
+Englund Gambit|d4 e5
+Budapest Gambit|d4 Nf6 c4 e5
+Benko Gambit|d4 Nf6 c4 c5 d5 b5
+Benoni Defense|d4 Nf6 c4 c5 d5 e6
+Benoni Defense: Modern Variation|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6
+Old Indian Defense|d4 Nf6 c4 d6
+King's Indian Defense: Classical Variation|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2
+King's Indian Defense: Samisch Variation|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3
+King's Indian Defense: Fianchetto Variation|d4 Nf6 c4 g6 Nf3 Bg7 g3
+Grunfeld Defense|d4 Nf6 c4 g6 Nc3 d5
+Grunfeld Defense: Exchange Variation|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4
+Nimzo-Indian Defense: Classical Variation|d4 Nf6 c4 e6 Nc3 Bb4 Qc2
+Nimzo-Indian Defense: Rubinstein Variation|d4 Nf6 c4 e6 Nc3 Bb4 e3
+Queen's Indian Defense|d4 Nf6 c4 e6 Nf3 b6
+Bogo-Indian Defense|d4 Nf6 c4 e6 Nf3 Bb4
+Dutch Defense: Leningrad Variation|d4 f5 g3 Nf6 Bg2 g6
+Dutch Defense: Staunton Gambit|d4 f5 e4
+English Opening: Symmetrical Variation|c4 c5
+English Opening: Reversed Sicilian|c4 e5
+English Opening: Four Knights Variation|c4 e5 Nc3 Nf6 Nf3 Nc6
+English Opening: Anglo-Indian Defense|c4 Nf6
+Reti Opening: Queen's Gambit Reversed|Nf3 d5 c4
+King's Indian Attack|Nf3 d5 g3
+Bird's Opening: Dutch Variation|f4 d5
+Bird's Opening: From's Gambit|f4 e5
+Nimzo-Larsen Attack: Classical Variation|b3 e5
+Polish Opening (Sokolsky)|b4
+Grob Opening|g4
+Dunst Opening|Nc3`;
+DB.split('\n').forEach(r=>{const [n,l]=r.split('|');OPN.push([n,l.split(' ')])});
+function nameOpening(){
+ const h=game.history().map(norm);if(!h.length)return 'Opening: — (no moves yet)';
+ let best=null;
+ for(const [n,l] of OPN)if(l.length<=h.length&&l.every((m,i)=>m===h[i])&&(!best||l.length>=best[1].length))best=[n,l];
+ const ahead=OPN.filter(([n,l])=>l.length>h.length&&h.every((m,i)=>m===l[i]));
+ const chosen=$('opening').value;
+ let s=best?'Opening: '+best[0]:'Opening: unnamed position';
+ if(chosen&&ahead.some(([n])=>n===chosen))s+=' → heading into '+chosen;
+ else if(ahead.length&&h.length<8)s+=best?'  → could become '+ahead.slice(0,2).map(a=>a[0]).filter(x=>x!==best[0]).join(' / '):' → could become '+ahead.slice(0,2).map(a=>a[0]).join(' / ');
+ return s;
+}
+function bot(){return me==='w'?'b':'w'}
+function fillOpenings(){
+ const s=$('opening');s.innerHTML='<option value="">Any (Stockfish decides)</option>';
+ for(const n in OPENINGS[bot()])s.add(new Option(n,n));
+}
+function render(){
+ const B=$('board');B.innerHTML='';const bd=vgame().board(),last=vlast();
+ const legal=sel&&vi===null?game.moves({square:sel,verbose:true}):[];
+ for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+  const o=(me==='w')!==flip,r=o?i:7-i,c=o?j:7-j,name='abcdefgh'[c]+(8-r),p=bd[r][c];
+  const d=document.createElement('div');d.className='sq '+((r+c)%2?'d':'l');
+  if(name===sel||(last&&(last.from===name||last.to===name)))d.classList.add(name===sel?'sel':'last');
+  const m=legal.find(x=>x.to===name);if(m){d.classList.add('hint');if(p)d.classList.add('capt')}
+  if(p){setPiece(d,p);d.classList.add(p.color)}
+  d.dataset.sq=name;
+  if(j===0){const s=document.createElement('span');s.className='lab r';s.textContent=8-r;d.appendChild(s)}
+  if(i===7){const s=document.createElement('span');s.className='lab f';s.textContent='abcdefgh'[c];d.appendChild(s)}
+  d.onpointerdown=e=>{e.preventDefault();if(e.button!==0)return;click(e,name)};B.appendChild(d);
+ }
+ const h=game.history();let t='';for(let i=0;i<h.length;i+=2)t+=(i/2+1)+'. '+h[i]+' '+(h[i+1]||'')+'  ';
+ let rows='';for(let i=0;i<h.length;i+=2)rows+='<tr><td>'+(i/2+1)+'</td><td>'+h[i]+'</td><td>'+(h[i+1]||'')+'</td></tr>';
+ $('moves').innerHTML='<table><thead><tr><th>#</th><th>WHITE</th><th>BLACK</th></tr></thead><tbody>'+rows+'</tbody></table>';$('opn').textContent=nameOpening();updCaps();$('moves').scrollTop=1e5;
+ let s;
+ if(vi!==null)s='Viewing move '+vi+' of '+game.history().length+' — press FRONT to return';else if(resigned)s='You resigned — Stockfish wins';else if(game.in_checkmate())s=(game.turn()===me?'Checkmate — Stockfish wins':'Checkmate — you win! 🎉');
+ else if(game.game_over())s='Draw';
+ else s=(game.turn()===me?'Your move':'Bot is thinking…')+(game.in_check()?' (check!)':'');
+ $('status').textContent=ready?s:'Loading…';updHdr();$('back').disabled=$('first').disabled=game.history().length===0||vi===0;$('fwd').disabled=$('lastmv').disabled=vi===null;
+}
+function updCaps(){
+ const got={w:[],b:[]};
+ for(const m of game.history({verbose:true}).slice(0,vi===null?undefined:vi))if(m.captured)got[m.color].push(m.captured);
+ const ord='qrbnp',val={p:1,n:3,b:3,r:5,q:9};
+ const score=c=>got[c].reduce((a,t)=>a+val[t],0);
+ const fill=(id,col)=>{
+  const row=$(id);row.innerHTML='';
+  const vic=col==='w'?'b':'w';
+  got[col].slice().sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).forEach(t=>{
+   const e=document.createElement('span');e.className='cp '+vic;
+   const p={type:t,color:vic};
+   if(document.body.classList.contains('ascii'))e.textContent=G[t];else setPiece(e,p);
+   row.appendChild(e)});
+  const d=score(col)-score(col==='w'?'b':'w');
+  if(d>0){const a=document.createElement('span');a.className='adv';a.textContent='+'+d;row.appendChild(a)}
+ };
+ fill('capme',me);fill('capbot',me==='w'?'b':'w');
+}
+let resigned=false,rsTimer=null,flip=false,vi=null;
+function vlast(){if(vi===null)return last;const h=game.history({verbose:true});return vi>0?h[vi-1]:null}
+function vgame(){if(vi===null)return game;const g=new Chess(),h=game.history();for(let i=0;i<vi;i++)g.move(h[i]);return g}
+function gotoView(i){const n=game.history().length,nx=Math.max(0,Math.min(n,i)),cur=vi===null?n:vi;if(nx===cur)return;vi=nx>=n?null:nx;sel=null;render()}
+function stepView(d){const n=game.history().length,cur=vi===null?n:vi,nx=Math.max(0,Math.min(n,cur+d));if(nx===cur)return;vi=nx>=n?null:nx;sel=null;render()}
+function tryMove(f,t){const m=game.move({from:f,to:t,promotion:'q'});if(m){last=m;sel=null;render();botMove();return true}return false}
+function click(e,sq){
+ if(vi!==null||busy||resigned||game.game_over()||game.turn()!==me)return;
+ if(sel&&sel!==sq&&game.moves({square:sel,verbose:true}).some(x=>x.to===sq)){tryMove(sel,sq);return}
+ const p=game.get(sq);
+ if(!(p&&p.color===me)){sel=null;render();return}
+ sel=sq;render();
+ const el=document.querySelector('[data-sq="'+sq+'"]'),r=el.getBoundingClientRect();
+ const g=document.createElement('div');g.className=p.color;setPiece(g,p);
+ g.style.cssText='box-sizing:border-box;position:fixed;left:0;top:0;pointer-events:none;z-index:9;width:'+r.width+'px;height:'+r.height+'px;display:flex;align-items:center;justify-content:center;line-height:'+(document.body.classList.contains('ascii')?.9:1)+';white-space:pre;font-weight:700;font-size:'+(r.width*(document.body.classList.contains('ascii')?0.176:1.2))+'px';
+ const mv=ev=>{g.style.transform='translate('+(ev.clientX-r.width/2)+'px,'+(ev.clientY-r.height/2)+'px)'};
+ mv(e);document.body.appendChild(g);el.classList.add('dragsrc');
+ const up=ev=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+  g.remove();el.classList.remove('dragsrc');
+  const t=document.elementFromPoint(ev.clientX,ev.clientY),s=t&&t.closest&&t.closest('.sq');
+  if(s&&s.dataset.sq!==sq)tryMove(sq,s.dataset.sq)};
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+}
+function bookMove(){
+ const o=$('opening').value;if(!o)return null;
+ const l=OPENINGS[bot()][o].split(' '),h=game.history();
+ if(h.length>=l.length)return null;
+ for(let i=0;i<h.length;i++)if(h[i]!==l[i])return null;
+ const mv=game.moves().includes(l[h.length])?l[h.length]:null;return mv;
+}
+function play(san){if(resigned)return;last=game.move(san);busy=false;render();}
+function botMove(){
+ if(game.game_over()){render();return}
+ busy=true;render();
+ const bk=bookMove();
+ if(bk)return setTimeout(()=>{play(bk);$('eng').textContent='Bot: book move ('+$('opening').value+')'},500);
+ if(useSF){engine.postMessage('position fen '+game.fen());engine.postMessage('go movetime 800');}
+ else setTimeout(()=>{play(simple());},100);
+}
+/* fallback engine: alpha-beta, material + position */
+const V={p:100,n:320,b:330,r:500,q:900,k:0};
+function evalB(){let s=0;for(const row of game.board())for(const p of row)if(p)s+=(p.color==='w'?1:-1)*V[p.type];return s}
+function ab(d,a,b,col){
+ if(d===0)return col*evalB();
+ const ms=game.moves();if(!ms.length)return game.in_checkmate()?-1e5-d:0;
+ let best=-1e9;for(const m of ms){game.move(m);const v=-ab(d-1,-b,-a,-col);game.undo();
+  if(v>best)best=v;if(best>a)a=best;if(a>=b)break}return best;
+}
+function simple(){
+ const col=game.turn()==='w'?1:-1;let best=-1e9,bm=[];
+ const ms=game.moves().sort(()=>Math.random()-.5);
+ for(const m of ms){game.move(m);const v=-ab(2,-1e9,1e9,-col);game.undo();
+  if(v>best){best=v;bm=[m]}else if(v===best)bm.push(m)}
+ return bm[0];
+}
+/* Stockfish via worker */
+function initEngine(){
+ let ok=false;
+ const fail=()=>{if(ok)return;useSF=false;ready=true;$('eng').textContent='Engine: built-in fallback (Stockfish couldn’t load here)';render()};
+ try{
+  const url='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
+  const w=new Worker(URL.createObjectURL(new Blob(["importScripts('"+url+"')"],{type:'application/javascript'})));
+  engine=w;
+  w.onerror=fail;
+  w.onmessage=e=>{
+   const t=String(e.data);
+   if(t==='uciok'){ok=true;useSF=true;ready=true;w.postMessage('setoption name Skill Level value '+skillOf());w.postMessage('isready');$('eng').textContent='Engine: Stockfish 10';render()}
+   else if(t.startsWith('bestmove')){
+    const m=t.split(' ')[1];if(!m||m==='(none)'||resigned)return;
+    const mv=game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
+    if(mv){last=mv;busy=false;render()}
+   }
+  };
+  w.postMessage('uci');
+  setTimeout(fail,7000);
+ }catch(e){fail()}
+}
+function newGame(){
+ game=new Chess();vi=null;resigned=false;flip=false;me=$('side').value;sel=null;last=null;busy=false;fillOpenings();$('suggest').textContent='';
+ if(useSF)engine.postMessage('ucinewgame');
+ render();if(me==='b')botMove();
+}
+$('new').onclick=()=>{$('set').hidden=true;newGame()};
+$('side').onchange=newGame;
+function skillOf(){return Math.round(($('skill').value-800)/100)}
+$('skill').oninput=e=>{savePrefs();updHdr();$('sv').textContent=e.target.value;if(useSF)engine.postMessage('setoption name Skill Level value '+skillOf())};
+$('undo').onclick=()=>{if(busy||resigned)return;vi=null;game.undo();if(game.turn()!==me)game.undo();last=null;sel=null;render()};
+$('rand').onclick=()=>{
+ const names=Object.keys(OPENINGS[bot()]),n=names[Math.floor(Math.random()*names.length)];
+ $('opening').value=n;$('suggest').textContent='Suggested: '+n+' — '+OPENINGS[bot()][n].split(' ').join(', ')+'. Start a new game to use it (or it applies right away if the game still follows the line).';
+ if(!game.history().length&&me==='b')botMove();
+};
+$('opening').onchange=()=>{if(!game.history().length&&me==='b'&&!busy)botMove()};
+const GH={p:'♙',r:'♖',n:'♘',b:'♗',q:'♕',k:'♔'};
+const ART={
+ p:['   o   ','  (X)  ','  |X|  ',' (XXX) ',' XXXXX ','XXXXXXX'],
+ r:['XX X XX','XXXXXXX',' |XXX| ',' |XXX| ',' XXXXX ','XXXXXXX'],
+ n:[' /XXv  ','/XoXXX ','vvXXXX)','  XXX) ',' (XXXX)','XXXXXXX'],
+ b:['   ^   ','  (X)  ',' (X/X) ','  (X)  ',' (XXX) ','XXXXXXX'],
+ q:['*v*v*v*',' (VVV) ','  |X|  ',' (XXX) ',' XXXXX ','XXXXXXX'],
+ k:['  _+_  ',' [XXX] ','  |X|  ',' (XXX) ',' XXXXX ','XXXXXXX']};
+function glyph(p){if(document.body.classList.contains('ascii'))return ART[p.type].join('\n');if(document.body.dataset.ps==='letters')return p.type.toUpperCase();return document.body.dataset.ps==='hollow'&&p.color==='w'?GH[p.type]:G[p.type]}
+const BT={"Purple":['#cbb9d4','#6b4a78'],"Brown (Lichess)":['#f0d9b5','#b58863'],"Blue":['#dee3e6','#8ca2ad'],"Green":['#ffffdd','#86a666'],"Grey":['#e4e4e4','#8a8a8a'],"Black & White":['#d6d6d6','#6a6a6a']};
+function updHdr(){document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.s===me));$('hside').textContent='YOU: '+(me==='w'?'WHITE':'BLACK');$('helo').textContent='ELO '+$('skill').value;$('hmove').textContent='MOVE '+(Math.floor(game.history().length/2)+1)+(last?' · LAST '+last.san:'');$('heng').textContent=ready?(useSF?'STOCKFISH 10':'FALLBACK ENGINE'):'ENGINE LOADING';const b=$('resign'),over=resigned||game.game_over();if(over){b.textContent='[NEW GAME]';b.dataset.over=1;delete b.dataset.arm}else if(b.dataset.over){delete b.dataset.over;b.textContent='[RESIGN]'}}
+const PS={"classic":"Classic (outlined)","flat":"Flat","hollow":"Hollow white","pixel":"Pixel","pixel2":"Pixel (gold & red)","neon":"Neon","wood":"Wood","letters":"Letters"};
+const PIX={
+ p:['........','...##...','..####..','..####..','...##...','..####..','.######.','.######.'],
+ r:['.#.##.#.','.######.','..####..','..####..','..####..','..####..','.######.','.######.'],
+ n:['..#.#...','.#####..','######..','#.#####.','...####.','..#####.','.#######','.#######'],
+ b:['...##...','..#.##..','..####..','...##...','..####..','...##...','.######.','.######.'],
+ q:['#.#..#.#','########','.######.','..####..','..####..','..####..','.######.','########'],
+ k:['...##...','..####..','...##...','.######.','..####..','..####..','.######.','########']};
+const PPAL={pixel:{w:['#f5f5f5','#111'],b:['#222','#eee']},pixel2:{w:['#ffd866','#3a2200'],b:['#c0392b','#ffe9a8']}};
+function pixelSVG(p){const f=new Set(),ol=new Set(),pal=PPAL[document.body.dataset.ps][p.color];
+ PIX[p.type].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch==='#')f.add((x+1)+','+(y+1))}));
+ f.forEach(k=>{const [x,y]=k.split(',').map(Number);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)if(!(dx&&dy))ol.add((x+dx)+','+(y+dy))});
+ const rc=k=>{const [x,y]=k.split(',');return '<rect x="'+x+'" y="'+y+'" width="1" height="1"/>'};
+ let o='',i='';ol.forEach(k=>o+=rc(k));f.forEach(k=>i+=rc(k));
+ return '<svg class="px" viewBox="0 0 10 10" shape-rendering="crispEdges"><g fill="'+pal[1]+'">'+o+'</g><g fill="'+pal[0]+'">'+i+'</g></svg>'}
+const OFFC={};
+function inkOff(ch){
+ const ps=document.body.dataset.ps,k=ps+ch;if(k in OFFC)return OFFC[k];
+ let ff=getComputedStyle(document.body).fontFamily,fw='400';
+ if(ps==='letters'){ff='Georgia,serif';fw='700'}
+ const t=document.createElement('div');
+ t.style.cssText='position:absolute;left:-999px;top:0;display:flex;align-items:center;justify-content:center;width:100px;height:100px;font-size:100px;line-height:1;white-space:pre;text-transform:none;letter-spacing:0;font-family:'+ff+';font-weight:'+fw;
+ const sp=document.createElement('span');sp.textContent=ch;
+ const st=document.createElement('i');st.style.cssText='display:inline-block;width:0;height:0';sp.appendChild(st);t.appendChild(sp);document.body.appendChild(t);
+ const bl=st.getBoundingClientRect().bottom-t.getBoundingClientRect().top;t.remove();
+ const c=document.createElement('canvas').getContext('2d');c.font=fw+' 100px '+ff;
+ const m=c.measureText(ch);
+ let off=0;if(m&&m.actualBoundingBoxAscent!==undefined)off=(bl-(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2-50)/100;
+ if(!isFinite(off)||Math.abs(off)>.3)off=0;
+ return OFFC[k]=off;
+}
+function setPiece(el,p){
+ el.style.paddingTop=el.style.paddingBottom='';
+ if(!document.body.classList.contains('ascii')&&PPAL[document.body.dataset.ps]){el.innerHTML=pixelSVG(p);return}
+ const g=glyph(p);el.textContent=g;
+ if(document.body.classList.contains('ascii'))return;
+ const o=inkOff(g);if(o>0)el.style.paddingBottom=(2*o)+'em';else if(o<0)el.style.paddingTop=(-2*o)+'em';
+}
+for(const n in BT)$('bt').add(new Option(n,n));
+for(const k in PS)$('ps').add(new Option(PS[k],k));
+function savePrefs(){try{localStorage.setItem('chessPrefs',JSON.stringify({bt:$('bt').value,ps:$('ps').value,cl:$('cl').value,cd:$('cd').value,skill:$('skill').value}))}catch(e){}}
+function applyStyle(){const r=document.documentElement.style;r.setProperty('--light',$('cl').value);r.setProperty('--dark',$('cd').value);document.body.dataset.ps=$('ps').value;savePrefs();render()}
+function applyTheme(){const c=BT[$('bt').value];$('cl').value=c[0];$('cd').value=c[1];applyStyle()}
+$('bt').onchange=applyTheme;$('ps').onchange=$('cl').oninput=$('cd').oninput=applyStyle;
+document.body.dataset.ps='classic';
+$('gear').onclick=()=>{$('set').hidden=false};
+$('flip').onclick=()=>{flip=!flip;render()};
+document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{let s=b.dataset.s;if(s==='r')s=Math.random()<.5?'w':'b';$('side').value=s;newGame()});
+$('back').onclick=()=>stepView(-1);
+$('fwd').onclick=()=>stepView(1);
+$('first').onclick=()=>gotoView(0);
+$('lastmv').onclick=()=>gotoView(1e9);
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(!$('set').hidden)return;if(e.key==='ArrowLeft'){e.preventDefault();stepView(-1)}else if(e.key==='ArrowRight'){e.preventDefault();stepView(1)}else if(e.key==='Home'){e.preventDefault();gotoView(0)}else if(e.key==='End'){e.preventDefault();gotoView(1e9)}});
+$('resign').onclick=()=>{
+ const b=$('resign');if(b.dataset.over){newGame();return}if(game.game_over()||resigned)return;
+ if(b.dataset.arm){clearTimeout(rsTimer);delete b.dataset.arm;b.textContent='[RESIGN]';resigned=true;busy=false;sel=null;render();return}
+ b.dataset.arm=1;b.textContent='[CONFIRM?]';rsTimer=setTimeout(()=>{delete b.dataset.arm;b.textContent='[RESIGN]'},3000);
+};
+$('x').onclick=()=>{$('set').hidden=true};
+$('ascii').onclick=()=>{const on=document.body.classList.toggle('ascii');$('ascii').textContent='[ASCII MODE: '+(on?'ON':'OFF')+']';render()};
+$('set').onclick=e=>{if(e.target.id==='set')$('set').hidden=true};
+let sv={};try{sv=JSON.parse(localStorage.getItem('chessPrefs')||'{}')||{}}catch(e){}
+$('bt').value=(sv.bt in BT)?sv.bt:'Black & White';
+if(sv.ps in PS)$('ps').value=sv.ps;
+if(sv.skill){$('skill').value=sv.skill;$('sv').textContent=sv.skill}
+applyTheme();
+if(/^#[0-9a-f]{6}$/i.test(sv.cl||'')&&/^#[0-9a-f]{6}$/i.test(sv.cd||'')){$('cl').value=sv.cl;$('cd').value=sv.cd;applyStyle()}
+fillOpenings();render();initEngine();
+</script></body></html>
