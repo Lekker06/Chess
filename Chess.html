@@ -84,20 +84,20 @@ body.ascii .panel{border-color:#6b6bd6}
 body[data-ps=flat] .w,body[data-ps=hollow] .w,body[data-ps=hollow] .b,body[data-ps=neon] .w,body[data-ps=wood] .w,body.ascii .w{-webkit-text-stroke:0}
 .sq .lab{text-shadow:none!important;-webkit-text-stroke:0!important;paint-order:normal}
 .sq,.cp{box-sizing:border-box}
-button:disabled{opacity:.35;cursor:default}.nav{display:flex;gap:8px}.nav button{flex:1;text-align:center}@media (max-width:760px){.nav{flex:1.2}}</style></head><body>
+button:disabled{opacity:.35;cursor:default}.nav{display:flex;gap:8px}.nav button{flex:1;text-align:center}@media (max-width:760px){.nav{flex:1.2}}.sq.last{background:#cbe8b2}#board{position:relative}svg.arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}</style></head><body>
 <div class="wrap">
 <div class="hdr"><div class="ln"><i>01</i><span><b class="chip" id="hside">YOU: WHITE</b></span><span><span id="helo">ELO 1200</span> <b class="chip" id="heng">ENGINE LOADING</b></span></div><div class="ln"><i>02</i><span id="hmove">MOVE 1</span><span id="status">Loading…</span></div></div>
 <div class="stage"><div id="board"></div></div>
-<div class="panel"><div class="cap">PLAY AS</div><div class="side"><button class="sec" data-s="w">[WHITE]</button><button class="sec" data-s="b">[BLACK]</button><button class="sec" data-s="r">[RANDOM]</button></div><div class="cap">YOUR ACTIONS</div><div id="opn">Opening: —</div><div class="btns"><button class="sec" id="undo">[UNDO]</button><button class="sec" id="resign">[RESIGN]</button><button class="sec" id="flip">[FLIP]</button><button class="sec" id="gear" title="Settings" aria-label="Settings">[SETTINGS ⚙]</button><div class="nav"><button class="sec" id="first" title="Start of game (Home)" aria-label="Start of game">⏮</button><button class="sec" id="back" title="Previous move (←)" aria-label="Previous move">◀</button><button class="sec" id="fwd" title="Next move (→)" aria-label="Next move">▶</button><button class="sec" id="lastmv" title="Present position (End)" aria-label="Present position">⏭</button></div></div><div class="cap">CAPTURED BY YOU</div><div class="capbox"><div class="caprow" id="capme"></div></div><div class="cap">CAPTURED BY BOT</div><div class="capbox"><div class="caprow" id="capbot"></div></div><div class="cap">MOVES</div><div id="moves"></div></div>
+<div class="panel"><div class="cap">YOUR ACTIONS</div><div id="opn">Opening: —</div><div class="btns"><button class="sec" id="undo">[UNDO]</button><button class="sec" id="resign">[RESIGN]</button><button class="sec" id="flip">[FLIP]</button><button class="sec" id="gear" title="Settings" aria-label="Settings">[SETTINGS ⚙]</button><div class="nav"><button class="sec" id="first" title="Start of game (Home)" aria-label="Start of game">⏮</button><button class="sec" id="back" title="Previous move (←)" aria-label="Previous move">◀</button><button class="sec" id="fwd" title="Next move (→)" aria-label="Next move">▶</button><button class="sec" id="lastmv" title="Present position (End)" aria-label="Present position">⏭</button></div></div><div class="cap">CAPTURED BY YOU</div><div class="capbox"><div class="caprow" id="capme"></div></div><div class="cap">CAPTURED BY BOT</div><div class="capbox"><div class="caprow" id="capbot"></div></div><div class="cap">MOVES</div><div id="moves"></div></div>
 <div id="set" hidden><div class="card"><div class="top"><b>Settings</b><button id="x" class="sec" aria-label="Close">✕</button></div>
  <div id="eng">Engine: starting…</div>
- <div><label>I play</label><select id="side"><option value="w">White</option><option value="b">Black</option></select></div>
+ <div><label>I play</label><select id="side"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></div>
  <div><label>Opening the bot should play</label><select id="opening"></select></div>
  <div class="row"><div style="flex:1"><label>Board</label><select id="bt"></select></div><div style="flex:1"><label>Pieces</label><select id="ps"></select></div></div>
  <div class="row"><div style="flex:1"><label>Light squares</label><input type="color" id="cl" value="#d6d6d6"></div><div style="flex:1"><label>Dark squares</label><input type="color" id="cd" value="#6a6a6a"></div></div>
  <div><label>Bot strength: Elo <b id="sv">1200</b></label><input id="skill" type="range" min="800" max="2800" step="50" value="1200"></div>
  <button id="new">New game</button>
- <button class="sec" id="rand">🎲 Suggest an opening</button>
+ <button class="sec" id="rand">Suggest an opening</button>
  <div id="suggest" style="font-size:.85rem"></div>
  <button class="sec" id="ascii">[ASCII MODE: OFF]</button>
  </div></div></div>
@@ -107,6 +107,8 @@ const OPENINGS={
  w:{"Italian Game":"e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3","Ruy Lopez":"e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7","Queen's Gambit":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7","London System":"d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6","English Opening":"c4 e5 Nc3 Nf6 Nf3 Nc6 g3","King's Gambit":"e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5","Scotch Game":"e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5"},
  b:{"Sicilian Najdorf":"e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6","French Defense":"e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3","Caro-Kann":"e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6","King's Indian":"d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O","Queen's Gambit Declined":"d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O","Scandinavian":"e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6","Dutch Defense":"d4 f5 g3 Nf6 Bg2 e6 Nf3 Be7 O-O O-O","Nimzo-Indian":"d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5"}
 };
+let SAVED=null,gameLoaded=false,arrows={fen:'',list:[]},arrDrag=null;
+try{SAVED=JSON.parse(localStorage.getItem('chessGame')||'null')}catch(e){}
 const G={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
 const $=id=>document.getElementById(id);
 let game=new Chess(),me='w',sel=null,last=null,busy=false,line=[],engine=null,useSF=false,ready=false;
@@ -265,7 +267,7 @@ function render(){
   d.dataset.sq=name;
   if(j===0){const s=document.createElement('span');s.className='lab r';s.textContent=8-r;d.appendChild(s)}
   if(i===7){const s=document.createElement('span');s.className='lab f';s.textContent='abcdefgh'[c];d.appendChild(s)}
-  d.onpointerdown=e=>{e.preventDefault();if(e.button!==0)return;click(e,name)};B.appendChild(d);
+  d.onpointerdown=e=>{e.preventDefault();if(e.button===2){arrowStart(e,name);return}if(e.button!==0)return;if(arrows.list.length){arrows.list=[];paintArrows()}click(e,name)};B.appendChild(d);
  }
  const h=game.history();let t='';for(let i=0;i<h.length;i+=2)t+=(i/2+1)+'. '+h[i]+' '+(h[i+1]||'')+'  ';
  let rows='';for(let i=0;i<h.length;i+=2)rows+='<tr><td>'+(i/2+1)+'</td><td>'+h[i]+'</td><td>'+(h[i+1]||'')+'</td></tr>';
@@ -274,7 +276,7 @@ function render(){
  if(vi!==null)s='Viewing move '+vi+' of '+game.history().length+' — press FRONT to return';else if(resigned)s='You resigned — Stockfish wins';else if(game.in_checkmate())s=(game.turn()===me?'Checkmate — Stockfish wins':'Checkmate — you win! 🎉');
  else if(game.game_over())s='Draw';
  else s=(game.turn()===me?'Your move':'Bot is thinking…')+(game.in_check()?' (check!)':'');
- $('status').textContent=ready?s:'Loading…';updHdr();$('back').disabled=$('first').disabled=game.history().length===0||vi===0;$('fwd').disabled=$('lastmv').disabled=vi===null;
+ $('status').textContent=ready?s:'Loading…';updHdr();paintArrows();saveGame();$('back').disabled=$('first').disabled=game.history().length===0||vi===0;$('fwd').disabled=$('lastmv').disabled=vi===null;
 }
 function updCaps(){
  const got={w:[],b:[]};
@@ -352,7 +354,7 @@ function simple(){
 /* Stockfish via worker */
 function initEngine(){
  let ok=false;
- const fail=()=>{if(ok)return;useSF=false;ready=true;$('eng').textContent='Engine: built-in fallback (Stockfish couldn’t load here)';render()};
+ const fail=()=>{if(ok)return;useSF=false;ready=true;$('eng').textContent='Engine: built-in fallback (Stockfish couldn’t load here)';render();resumeBot()};
  try{
   const url='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
   const w=new Worker(URL.createObjectURL(new Blob(["importScripts('"+url+"')"],{type:'application/javascript'})));
@@ -360,7 +362,7 @@ function initEngine(){
   w.onerror=fail;
   w.onmessage=e=>{
    const t=String(e.data);
-   if(t==='uciok'){ok=true;useSF=true;ready=true;w.postMessage('setoption name Skill Level value '+skillOf());w.postMessage('isready');$('eng').textContent='Engine: Stockfish 10';render()}
+   if(t==='uciok'){ok=true;useSF=true;ready=true;w.postMessage('setoption name Skill Level value '+skillOf());w.postMessage('isready');$('eng').textContent='Engine: Stockfish 10';render();resumeBot()}
    else if(t.startsWith('bestmove')){
     const m=t.split(' ')[1];if(!m||m==='(none)'||resigned)return;
     const mv=game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
@@ -372,7 +374,7 @@ function initEngine(){
  }catch(e){fail()}
 }
 function newGame(){
- game=new Chess();vi=null;resigned=false;flip=false;me=$('side').value;sel=null;last=null;busy=false;fillOpenings();$('suggest').textContent='';
+ game=new Chess();vi=null;resigned=false;flip=false;{const sp=$('side').value;me=sp==='r'?(Math.random()<.5?'w':'b'):sp}sel=null;last=null;busy=false;fillOpenings();$('suggest').textContent='';
  if(useSF)engine.postMessage('ucinewgame');
  render();if(me==='b')botMove();
 }
@@ -386,7 +388,7 @@ $('rand').onclick=()=>{
  $('opening').value=n;$('suggest').textContent='Suggested: '+n+' — '+OPENINGS[bot()][n].split(' ').join(', ')+'. Start a new game to use it (or it applies right away if the game still follows the line).';
  if(!game.history().length&&me==='b')botMove();
 };
-$('opening').onchange=()=>{if(!game.history().length&&me==='b'&&!busy)botMove()};
+$('opening').onchange=()=>{saveGame();if(!game.history().length&&me==='b'&&!busy)botMove()};
 const GH={p:'♙',r:'♖',n:'♘',b:'♗',q:'♕',k:'♔'};
 const ART={
  p:['   o   ','  (X)  ','  |X|  ',' (XXX) ',' XXXXX ','XXXXXXX'],
@@ -445,7 +447,7 @@ $('bt').onchange=applyTheme;$('ps').onchange=$('cl').oninput=$('cd').oninput=app
 document.body.dataset.ps='classic';
 $('gear').onclick=()=>{$('set').hidden=false};
 $('flip').onclick=()=>{flip=!flip;render()};
-document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{let s=b.dataset.s;if(s==='r')s=Math.random()<.5?'w':'b';$('side').value=s;newGame()});
+document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{$('side').value=b.dataset.s;newGame()});
 $('back').onclick=()=>stepView(-1);
 $('fwd').onclick=()=>stepView(1);
 $('first').onclick=()=>gotoView(0);
@@ -465,5 +467,83 @@ if(sv.ps in PS)$('ps').value=sv.ps;
 if(sv.skill){$('skill').value=sv.skill;$('sv').textContent=sv.skill}
 applyTheme();
 if(/^#[0-9a-f]{6}$/i.test(sv.cl||'')&&/^#[0-9a-f]{6}$/i.test(sv.cd||'')){$('cl').value=sv.cl;$('cd').value=sv.cd;applyStyle()}
-fillOpenings();render();initEngine();
+
+function saveGame(){if(!gameLoaded)return;try{localStorage.setItem('chessGame',JSON.stringify({h:game.history(),me,flip,resigned,sp:$('side').value,op:$('opening').value,ascii:document.body.classList.contains('ascii')}))}catch(e){}}
+function restoreGame(){
+ if(!SAVED||!Array.isArray(SAVED.h))return;
+ try{
+  const g=new Chess();for(const m of SAVED.h)if(!g.move(m))throw 0;
+  game=g;me=SAVED.me==='b'?'b':'w';flip=!!SAVED.flip;resigned=!!SAVED.resigned;
+  $('side').value=['w','b','r'].includes(SAVED.sp)?SAVED.sp:me;
+  const h=game.history({verbose:true});last=h.length?h[h.length-1]:null;
+  fillOpenings();
+  if(SAVED.op&&[...$('opening').options].some(o=>o.value===SAVED.op))$('opening').value=SAVED.op;
+  if(SAVED.ascii){document.body.classList.add('ascii');$('ascii').textContent='[ASCII MODE: ON]'}
+ }catch(e){game=new Chess();last=null}
+}
+function resumeBot(){if(!resigned&&!game.game_over()&&game.turn()!==me&&!busy&&vi===null)botMove()}
+/* ---- arrows: right-click drag, only legal moves of the piece on the start square ---- */
+function legalFrom(sq){
+ const g=vgame(),p=g.get(sq);if(!p)return [];
+ let ms;
+ if(p.color===g.turn())ms=g.moves({square:sq,verbose:true});
+ else{const f=g.fen().split(' ');f[1]=p.color;f[3]='-';const t=new Chess();if(!t.load(f.join(' ')))return [];ms=t.moves({square:sq,verbose:true})}
+ const out=new Set(ms.map(m=>m.to));
+ pseudoTargets(g,sq,p).forEach(t=>out.add(t));
+ return [...out];
+}
+/* squares a piece moves to / attacks / defends, ignoring pins, checks and own-piece blocking of the target */
+function pseudoTargets(g,sq,p){
+ const f0='abcdefgh'.indexOf(sq[0]),r0=+sq[1]-1,res=[],nm=(f,r)=>'abcdefgh'[f]+(r+1),inb=(f,r)=>f>=0&&f<8&&r>=0&&r<8;
+ const slide=ds=>ds.forEach(([df,dr])=>{let f=f0+df,r=r0+dr;while(inb(f,r)){res.push(nm(f,r));if(g.get(nm(f,r)))break;f+=df;r+=dr}});
+ const step=ds=>ds.forEach(([df,dr])=>{const f=f0+df,r=r0+dr;if(inb(f,r))res.push(nm(f,r))});
+ const D=[[1,0],[-1,0],[0,1],[0,-1]],X=[[1,1],[1,-1],[-1,1],[-1,-1]];
+ if(p.type==='r')slide(D);else if(p.type==='b')slide(X);else if(p.type==='q')slide(D.concat(X));
+ else if(p.type==='n')step([[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]);
+ else if(p.type==='k')step(D.concat(X));
+ else if(p.type==='p'){
+  const d=p.color==='w'?1:-1;
+  if(inb(f0,r0+d)&&!g.get(nm(f0,r0+d))){res.push(nm(f0,r0+d));if(r0===(d>0?1:6)&&!g.get(nm(f0,r0+2*d)))res.push(nm(f0,r0+2*d))}
+  [-1,1].forEach(df=>{const f=f0+df,r=r0+d;if(inb(f,r)&&g.get(nm(f,r)))res.push(nm(f,r))});
+ }
+ return res;
+}
+function sqXY(n){const o=(me==='w')!==flip,c='abcdefgh'.indexOf(n[0]),r=8-(+n[1]);return [(o?c:7-c)+.5,(o?r:7-r)+.5]}
+function arrowSVG(f,t,op){
+ const [x1,y1]=sqXY(f),[x2,y2]=sqXY(t),dx=x2-x1,dy=y2-y1,hd=.34,hw=.2;
+ const knight=Math.abs(dx*dy)===2;
+ let cx=x2,cy=y2;
+ if(knight){if(Math.abs(dx)>Math.abs(dy)){cx=x2;cy=y1}else{cx=x1;cy=y2}}
+ const sdx=cx-x1,sdy=cy-y1,sl=Math.hypot(sdx,sdy),sx=x1+sdx/sl*.18,sy=y1+sdy/sl*.18;
+ const ex=knight?x2-cx:dx,ey=knight?y2-cy:dy,L=Math.hypot(ex,ey),ux=ex/L,uy=ey/L;
+ const bx=x2-ux*hd,by=y2-uy*hd;
+ const pts=knight?sx+','+sy+' '+cx+','+cy+' '+bx+','+by:sx+','+sy+' '+bx+','+by;
+ return '<g opacity="'+op+'"><polyline fill="none" points="'+pts+'" stroke="#ff9f1a" stroke-width=".15" stroke-linecap="round" stroke-linejoin="round"/><polygon fill="#ff9f1a" points="'+x2+','+y2+' '+(bx-uy*hw)+','+(by+ux*hw)+' '+(bx+uy*hw)+','+(by-ux*hw)+'"/></g>';
+}
+function paintArrows(){
+ const B=$('board');if(!B)return;
+ const old=B.querySelector('svg.arr');if(old)old.remove();
+ const fen=vgame().fen();if(arrows.fen!==fen)arrows={fen,list:[]};
+ let body=arrows.list.map(a=>arrowSVG(a[0],a[1],.85)).join('');
+ if(arrDrag&&arrDrag.to&&arrDrag.to!==arrDrag.from)body+=arrowSVG(arrDrag.from,arrDrag.to,.5);
+ if(!body)return;
+ const w=document.createElementNS('http://www.w3.org/2000/svg','svg');w.setAttribute('class','arr');w.setAttribute('viewBox','0 0 8 8');w.innerHTML=body;B.appendChild(w);
+}
+function arrowStart(e,from){
+ arrDrag={from,to:null};
+ const mv=ev=>{const t=document.elementFromPoint(ev.clientX,ev.clientY),s=t&&t.closest&&t.closest('.sq');arrDrag.to=s?s.dataset.sq:null;paintArrows()};
+ const up=ev=>{
+  if(ev.type==='pointerup'&&ev.button!==2)return;
+  document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+  const d=arrDrag;arrDrag=null;
+  if(ev.type==='pointerup'&&d.to&&d.to!==d.from){
+   const fen=vgame().fen();if(arrows.fen!==fen)arrows={fen,list:[]};
+   const i=arrows.list.findIndex(a=>a[0]===d.from&&a[1]===d.to);
+   if(i>=0)arrows.list.splice(i,1);else arrows.list.push([d.from,d.to]);
+  }
+  paintArrows();
+ };
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+}
+fillOpenings();restoreGame();gameLoaded=true;render();initEngine();
 </script></body></html>
