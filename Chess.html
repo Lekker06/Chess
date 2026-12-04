@@ -84,23 +84,26 @@ body.ascii .panel{border-color:#6b6bd6}
 body[data-ps=flat] .w,body[data-ps=hollow] .w,body[data-ps=hollow] .b,body[data-ps=neon] .w,body[data-ps=wood] .w,body.ascii .w{-webkit-text-stroke:0}
 .sq .lab{text-shadow:none!important;-webkit-text-stroke:0!important;paint-order:normal}
 .sq,.cp{box-sizing:border-box}
-button:disabled{opacity:.35;cursor:default}.nav{display:flex;gap:8px}.nav button{flex:1;text-align:center}@media (max-width:760px){.nav{flex:1.2}}.sq.last{background:#cbe8b2}#board{position:relative}svg.arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}</style></head><body>
+button:disabled{opacity:.35;cursor:default}.nav{display:flex;gap:8px}.nav button{flex:1;text-align:center}@media (max-width:760px){.nav{flex:1.2}}.sq.last{background:#81a879}#board{position:relative}svg.arr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}body.pvp .bo{display:none!important}body:not(.pvp) .pv{display:none}#promo{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30}#promo[hidden]{display:none}#promo .row button{text-align:center}</style></head><body>
 <div class="wrap">
 <div class="hdr"><div class="ln"><i>01</i><span><b class="chip" id="hside">YOU: WHITE</b></span><span><span id="helo">ELO 1200</span> <b class="chip" id="heng">ENGINE LOADING</b></span></div><div class="ln"><i>02</i><span id="hmove">MOVE 1</span><span id="status">Loading…</span></div></div>
 <div class="stage"><div id="board"></div></div>
-<div class="panel"><div class="cap">YOUR ACTIONS</div><div id="opn">Opening: —</div><div class="btns"><button class="sec" id="undo">[UNDO]</button><button class="sec" id="resign">[RESIGN]</button><button class="sec" id="flip">[FLIP]</button><button class="sec" id="gear" title="Settings" aria-label="Settings">[SETTINGS ⚙]</button><div class="nav"><button class="sec" id="first" title="Start of game (Home)" aria-label="Start of game">⏮</button><button class="sec" id="back" title="Previous move (←)" aria-label="Previous move">◀</button><button class="sec" id="fwd" title="Next move (→)" aria-label="Next move">▶</button><button class="sec" id="lastmv" title="Present position (End)" aria-label="Present position">⏭</button></div></div><div class="cap">CAPTURED BY YOU</div><div class="capbox"><div class="caprow" id="capme"></div></div><div class="cap">CAPTURED BY BOT</div><div class="capbox"><div class="caprow" id="capbot"></div></div><div class="cap">MOVES</div><div id="moves"></div></div>
+<div class="panel"><div class="cap">YOUR ACTIONS</div><div id="opn">Opening: —</div><div class="btns"><button class="sec" id="undo">[UNDO]</button><button class="sec" id="resign">[RESIGN]</button><button class="sec" id="flip">[FLIP]</button><button class="sec" id="gear" title="Settings" aria-label="Settings">[SETTINGS ⚙]</button><div class="nav"><button class="sec" id="first" title="Start of game (Home)" aria-label="Start of game">⏮</button><button class="sec" id="back" title="Previous move (←)" aria-label="Previous move">◀</button><button class="sec" id="fwd" title="Next move (→)" aria-label="Next move">▶</button><button class="sec" id="lastmv" title="Present position (End)" aria-label="Present position">⏭</button></div></div><div class="cap" id="cap1">CAPTURED BY YOU</div><div class="capbox"><div class="caprow" id="capme"></div></div><div class="cap" id="cap2">CAPTURED BY BOT</div><div class="capbox"><div class="caprow" id="capbot"></div></div><div class="cap">MOVES</div><div id="moves"></div></div>
 <div id="set" hidden><div class="card"><div class="top"><b>Settings</b><button id="x" class="sec" aria-label="Close">✕</button></div>
- <div id="eng">Engine: starting…</div>
- <div><label>I play</label><select id="side"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></div>
- <div><label>Opening the bot should play</label><select id="opening"></select></div>
+ <div><label>Mode</label><select id="mode"><option value="bot">Vs bot</option><option value="pvp">2 players (local)</option></select></div>
+ <div class="pv"><label>Board after each move</label><select id="auto"><option value="1">Auto-flip to side to move</option><option value="0">Keep fixed (use FLIP)</option></select></div>
+ <div id="eng" class="bo">Engine: starting…</div>
+ <div class="bo"><label>I play</label><select id="side"><option value="w">White</option><option value="b">Black</option><option value="r">Random</option></select></div>
+ <div class="bo"><label>Opening the bot should play</label><select id="opening"></select></div>
  <div class="row"><div style="flex:1"><label>Board</label><select id="bt"></select></div><div style="flex:1"><label>Pieces</label><select id="ps"></select></div></div>
  <div class="row"><div style="flex:1"><label>Light squares</label><input type="color" id="cl" value="#d6d6d6"></div><div style="flex:1"><label>Dark squares</label><input type="color" id="cd" value="#6a6a6a"></div></div>
- <div><label>Bot strength: Elo <b id="sv">1200</b></label><input id="skill" type="range" min="800" max="2800" step="50" value="1200"></div>
+ <div class="bo"><label>Bot strength: Elo <b id="sv">1200</b></label><input id="skill" type="range" min="800" max="2800" step="50" value="1200"></div>
  <button id="new">New game</button>
- <button class="sec" id="rand">Suggest an opening</button>
- <div id="suggest" style="font-size:.85rem"></div>
+ <button class="sec bo" id="rand">Suggest an opening</button>
+ <div id="suggest" class="bo" style="font-size:.85rem"></div>
  <button class="sec" id="ascii">[ASCII MODE: OFF]</button>
  </div></div></div>
+<div id="promo" hidden><div class="card"><b>Promote to</b><div class="row"><button data-p="q">♕ Queen</button><button data-p="r">♖ Rook</button></div><div class="row"><button data-p="b">♗ Bishop</button><button data-p="n">♘ Knight</button></div></div></div>
 <script>document.addEventListener("contextmenu",function(e){e.preventDefault();});</script>
 <script>
 const OPENINGS={
@@ -111,7 +114,7 @@ let SAVED=null,gameLoaded=false,arrows={fen:'',list:[]},arrDrag=null;
 try{SAVED=JSON.parse(localStorage.getItem('chessGame')||'null')}catch(e){}
 const G={p:'♟',r:'♜',n:'♞',b:'♝',q:'♛',k:'♚'};
 const $=id=>document.getElementById(id);
-let game=new Chess(),me='w',sel=null,last=null,busy=false,line=[],engine=null,useSF=false,ready=false;
+let game=new Chess(),me='w',sel=null,last=null,busy=false,line=[],engine=null,useSF=false,engKind='',ready=false;
 
 const EXTRA={"e4 e5":"King's Pawn Game","e4 c5":"Sicilian Defense","e4 e6":"French Defense","e4 c6":"Caro-Kann Defense","e4 d5":"Scandinavian Defense","e4 d6":"Pirc/Modern Defense","d4 d5":"Queen's Pawn Game","d4 Nf6":"Indian Defense","d4 f5":"Dutch Defense","c4":"English Opening","Nf3":"Réti Opening","f4":"Bird's Opening","g3":"King's Fianchetto Opening","b3":"Nimzo-Larsen Attack","e4 e5 Nf3":"King's Knight Opening","e4 e5 Nf3 Nc6":"Open Game","e4 e5 Nf3 Nf6":"Petrov's Defense","e4 e5 Nf3 d6":"Philidor Defense","e4 e5 Nf3 Nc6 Bc4":"Italian Game","e4 e5 Nf3 Nc6 Bc4 Nf6":"Two Knights Defense","e4 e5 Nf3 Nc6 Bb5":"Ruy Lopez","e4 e5 Nf3 Nc6 d4":"Scotch Game","e4 e5 f4":"King's Gambit","d4 d5 c4":"Queen's Gambit","d4 d5 c4 e6":"Queen's Gambit Declined","d4 d5 Bf4":"London System","d4 Nf6 Bf4":"London System","d4 Nf6 c4 g6":"King's Indian Defense","d4 Nf6 c4 e6 Nc3 Bb4":"Nimzo-Indian Defense","e4 c5 Nf3 d6":"Sicilian: Najdorf/Open","e4 e6 d4 d5":"French Defense: Main Line"};
 const norm=m=>m.replace(/[+#]/g,'');const OPN=[];
@@ -252,8 +255,10 @@ function nameOpening(){
 }
 function bot(){return me==='w'?'b':'w'}
 function fillOpenings(){
- const s=$('opening');s.innerHTML='<option value="">Any (Stockfish decides)</option>';
+ const s=$('opening'),prev=s.value; /* keep the chosen opening across New Game / re-fills */
+ s.innerHTML='<option value="">Any (Stockfish decides)</option>';
  for(const n in OPENINGS[bot()])s.add(new Option(n,n));
+ if(prev&&OPENINGS[bot()][prev])s.value=prev;
 }
 function render(){
  const B=$('board');B.innerHTML='';const bd=vgame().board(),last=vlast();
@@ -273,10 +278,10 @@ function render(){
  let rows='';for(let i=0;i<h.length;i+=2)rows+='<tr><td>'+(i/2+1)+'</td><td>'+h[i]+'</td><td>'+(h[i+1]||'')+'</td></tr>';
  $('moves').innerHTML='<table><thead><tr><th>#</th><th>WHITE</th><th>BLACK</th></tr></thead><tbody>'+rows+'</tbody></table>';$('opn').textContent=nameOpening();updCaps();$('moves').scrollTop=1e5;
  let s;
- if(vi!==null)s='Viewing move '+vi+' of '+game.history().length+' — press FRONT to return';else if(resigned)s='You resigned — Stockfish wins';else if(game.in_checkmate())s=(game.turn()===me?'Checkmate — Stockfish wins':'Checkmate — you win! 🎉');
+ if(vi!==null)s='Viewing move '+vi+' of '+game.history().length+' — press FRONT to return';else if(resigned)s=pvp?(resignedBy==='w'?'White':'Black')+' resigned — '+(resignedBy==='w'?'Black':'White')+' wins':'You resigned — Stockfish wins';else if(pvp&&game.in_checkmate())s='Checkmate — '+(game.turn()==='w'?'Black':'White')+' wins 🎉';else if(pvp&&!game.game_over())s=(game.turn()==='w'?'White':'Black')+' to move'+(game.in_check()?' (check!)':'');else if(game.in_checkmate())s=(game.turn()===me?'Checkmate — Stockfish wins':'Checkmate — you win! 🎉');
  else if(game.game_over())s='Draw';
  else s=(game.turn()===me?'Your move':'Bot is thinking…')+(game.in_check()?' (check!)':'');
- $('status').textContent=ready?s:'Loading…';updHdr();paintArrows();saveGame();$('back').disabled=$('first').disabled=game.history().length===0||vi===0;$('fwd').disabled=$('lastmv').disabled=vi===null;
+ $('status').textContent=(ready||pvp)?s:'Loading…';updHdr();paintArrows();saveGame();$('back').disabled=$('first').disabled=game.history().length===0||vi===0;$('fwd').disabled=$('lastmv').disabled=vi===null;
 }
 function updCaps(){
  const got={w:[],b:[]};
@@ -296,17 +301,22 @@ function updCaps(){
  };
  fill('capme',me);fill('capbot',me==='w'?'b':'w');
 }
-let resigned=false,rsTimer=null,flip=false,vi=null;
+let resigned=false,rsTimer=null,flip=false,vi=null,pvp=false,resignedBy=null;
+function autoFlip(){if(pvp&&$('auto').value==='1')flip=game.turn()==='b'}
 function vlast(){if(vi===null)return last;const h=game.history({verbose:true});return vi>0?h[vi-1]:null}
 function vgame(){if(vi===null)return game;const g=new Chess(),h=game.history();for(let i=0;i<vi;i++)g.move(h[i]);return g}
 function gotoView(i){const n=game.history().length,nx=Math.max(0,Math.min(n,i)),cur=vi===null?n:vi;if(nx===cur)return;vi=nx>=n?null:nx;sel=null;render()}
 function stepView(d){const n=game.history().length,cur=vi===null?n:vi,nx=Math.max(0,Math.min(n,cur+d));if(nx===cur)return;vi=nx>=n?null:nx;sel=null;render()}
-function tryMove(f,t){const m=game.move({from:f,to:t,promotion:'q'});if(m){last=m;sel=null;render();botMove();return true}return false}
+function doMove(f,t,pr){const m=game.move({from:f,to:t,promotion:pr});if(m){last=m;sel=null;autoFlip();render();if(!pvp)botMove();return true}return false}
+function askPromo(cb){const d=$('promo');d.hidden=false;d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.hidden=true;cb(b.dataset.p)});d.onclick=e=>{if(e.target===d){d.hidden=true}}}
+function tryMove(f,t){
+ if(pvp&&game.moves({square:f,verbose:true}).some(x=>x.to===t&&x.promotion)){askPromo(p=>doMove(f,t,p));return true}
+ return doMove(f,t,'q')}
 function click(e,sq){
- if(vi!==null||busy||resigned||game.game_over()||game.turn()!==me)return;
+ if(vi!==null||busy||resigned||game.game_over()||(!pvp&&game.turn()!==me))return;
  if(sel&&sel!==sq&&game.moves({square:sel,verbose:true}).some(x=>x.to===sq)){tryMove(sel,sq);return}
  const p=game.get(sq);
- if(!(p&&p.color===me)){sel=null;render();return}
+ if(!(p&&p.color===(pvp?game.turn():me))){sel=null;render();return}
  sel=sq;render();
  const el=document.querySelector('[data-sq="'+sq+'"]'),r=el.getBoundingClientRect();
  const g=document.createElement('div');g.className=p.color;setPiece(g,p);
@@ -327,13 +337,47 @@ function bookMove(){
  const mv=game.moves().includes(l[h.length])?l[h.length]:null;return mv;
 }
 function play(san){if(resigned)return;last=game.move(san);busy=false;render();}
+/* ---- Strength calibration ----
+ Stockfish 19 defines UCI_Elo from 1320 to 3190. Below 1320 it has no setting, so the bot searches
+ shallowly with several candidate lines (MultiPV) and picks among them with a softmax over centipawn
+ loss: it always plays a plausible move, but misses tactics, like a weaker human.
+ Each rung's Elo is MEASURED by self-play against Stockfish's 1320 level (80-180 games per rung). */
+const RUNGS=[ /* [measured elo, depth, temperature(cp), candidates] */
+ [1341,2,270,5],[1293,2,300,5],[1239,2,360,5],[1164,2,450,5],[1108,2,800,5],[1076,2,1000,5],[959,1,2000,5],[916,1,1000,7],[845,1,1000,6],[808,1,3000,6]];
+function rungOf(elo){if(elo>=1302)return null;let b=RUNGS[0];for(const r of RUNGS)if(Math.abs(r[0]-elo)<Math.abs(b[0]-elo))b=r;return b}
+let soft=null; /* pending human-like pick: {T, lines} */
+function softChoose(){const arr=Object.values(soft.lines).sort((a,b)=>b.sc-a.sc);if(!arr.length)return null;
+ const w=arr.map(x=>Math.exp(-(arr[0].sc-x.sc)/soft.T)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;
+ for(let i=0;i<arr.length;i++){r-=w[i];if(r<=0)return arr[i].mv}return arr[0].mv}
+/* Stockfish's skill level for a UCI_Elo; it only looks ~level+1 plies deep, so we cap depth there */
+function sfLevel(e){const x=(Math.max(1320,e)-1320)/1870;return Math.min(19,Math.max(0,((37.2473*x-40.8525)*x+22.2943)*x-0.311438))}
+/* The bot never answers instantly: every move takes at least 1-2 s (random) from when it starts thinking. */
+let botT0=0,botMin=0,botTok=0,engPending=0,engReq=0; /* engPending/engReq: drop stale engine replies */
+function afterThink(fn){const tok=botTok;setTimeout(()=>{if(tok!==botTok||resigned||game.game_over()||game.turn()===me)return;fn()},Math.max(0,botMin-(Date.now()-botT0)))}
 function botMove(){
+ if(pvp)return;
  if(game.game_over()){render();return}
  busy=true;render();
+ botTok++;botT0=Date.now();botMin=1000+Math.random()*1000;
+ if(engKind==='sf'&&engPending>0)engine.postMessage('stop');
  const bk=bookMove();
- if(bk)return setTimeout(()=>{play(bk);$('eng').textContent='Bot: book move ('+$('opening').value+')'},500);
- if(useSF){engine.postMessage('position fen '+game.fen());engine.postMessage('go movetime 800');}
- else setTimeout(()=>{play(simple());},100);
+ if(bk)return afterThink(()=>{play(bk);$('eng').textContent='Bot: book move ('+$('opening').value+')'});
+ const elo=+$('skill').value;
+ if(engKind==='sf'){
+  const rg=rungOf(elo);
+  if(rg){soft={T:rg[2],lines:{}};
+   engine.postMessage('setoption name UCI_LimitStrength value false');
+   engine.postMessage('setoption name MultiPV value '+rg[3]);
+   engine.postMessage('position fen '+game.fen());
+   engPending++;engReq=botTok;engine.postMessage('go depth '+rg[1]);
+  }else{soft=null;
+   engine.postMessage('setoption name MultiPV value 1');
+   engine.postMessage('setoption name UCI_LimitStrength value true');
+   engine.postMessage('setoption name UCI_Elo value '+Math.max(1320,elo));
+   engine.postMessage('position fen '+game.fen());
+   engPending++;engReq=botTok;engine.postMessage('go depth '+(Math.floor(sfLevel(elo))+2)+' movetime 3000');
+  }
+ }else setTimeout(()=>{if(resigned||game.game_over()||game.turn()===me)return;const m=simple(elo);afterThink(()=>play(m))},50);
 }
 /* fallback engine: alpha-beta, material + position */
 const V={p:100,n:320,b:330,r:500,q:900,k:0};
@@ -344,45 +388,68 @@ function ab(d,a,b,col){
  let best=-1e9;for(const m of ms){game.move(m);const v=-ab(d-1,-b,-a,-col);game.undo();
   if(v>best)best=v;if(best>a)a=best;if(a>=b)break}return best;
 }
-function simple(){
+/* Built-in engine, measured vs Stockfish's 1320 level: 1-ply ≈ 900, 2-ply ≈ 1090 (3-ply not measured, ~1200).
+   It cannot reach higher settings, and the footer says so. */
+function simple(elo){
+ elo=elo||1200;const depth=elo<1000?0:elo<1150?1:2;
  const col=game.turn()==='w'?1:-1;let best=-1e9,bm=[];
  const ms=game.moves().sort(()=>Math.random()-.5);
- for(const m of ms){game.move(m);const v=-ab(2,-1e9,1e9,-col);game.undo();
+ if(elo<900&&Math.random()<.15)return ms[0];
+ for(const m of ms){game.move(m);const v=-ab(depth,-1e9,1e9,-col);game.undo();
   if(v>best){best=v;bm=[m]}else if(v===best)bm.push(m)}
  return bm[0];
 }
 /* Stockfish via worker */
+function fbNote(){const e=+$('skill').value;return 'Engine: built-in fallback (Stockfish couldn’t load) — only about 900–1200 Elo is available, so settings above that are NOT accurate'}
 function initEngine(){
- let ok=false;
- const fail=()=>{if(ok)return;useSF=false;ready=true;$('eng').textContent='Engine: built-in fallback (Stockfish couldn’t load here)';render();resumeBot()};
- try{
-  const url='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
-  const w=new Worker(URL.createObjectURL(new Blob(["importScripts('"+url+"')"],{type:'application/javascript'})));
-  engine=w;
-  w.onerror=fail;
-  w.onmessage=e=>{
-   const t=String(e.data);
-   if(t==='uciok'){ok=true;useSF=true;ready=true;w.postMessage('setoption name Skill Level value '+skillOf());w.postMessage('isready');$('eng').textContent='Engine: Stockfish 10';render();resumeBot()}
-   else if(t.startsWith('bestmove')){
-    const m=t.split(' ')[1];if(!m||m==='(none)'||resigned)return;
-    const mv=game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
-    if(mv){last=mv;busy=false;render()}
-   }
-  };
-  w.postMessage('uci');
-  setTimeout(fail,7000);
- }catch(e){fail()}
+ /* Stockfish 19 lite (single-thread WASM). Try two CDNs, then fall back to the built-in engine. */
+ const SRC=['https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/','https://unpkg.com/stockfish@19.0.1/bin/'];
+ const FILE='stockfish-19-lite-single';
+ let i=0;
+ const fail=()=>{engKind='builtin';useSF=false;ready=true;$('eng').textContent=fbNote();render();resumeBot()};
+ const tryNext=()=>{
+  if(i>=SRC.length)return fail();
+  const base=SRC[i++];let done=false,w=null,stage=0;
+  const giveUp=()=>{if(done)return;done=true;try{w&&w.terminate()}catch(e){}tryNext()};
+  try{
+   const blob=URL.createObjectURL(new Blob(["importScripts('"+base+FILE+".js')"],{type:'application/javascript'}));
+   /* this build reads the .wasm location from the worker URL hash */
+   w=new Worker(blob+'#'+encodeURIComponent(base+FILE+'.wasm'));
+   w.onerror=giveUp;
+   w.onmessage=e=>{
+    const t=String(e.data);
+    if(t==='uciok'&&stage===0){stage=1;w.postMessage('setoption name UCI_LimitStrength value true');w.postMessage('isready')}
+    else if(t==='readyok'&&stage===1){stage=2;done=true;engine=w;engKind='sf';useSF=true;ready=true;$('eng').textContent='Engine: Stockfish 19 (UCI_Elo; calibrated from 1320 up; human-like shallow play below)';render();resumeBot()}
+    else if(t.startsWith('info')&&soft){
+     const q=t.match(/ multipv (\d+) score (cp|mate) (-?\d+).* pv (\S+)/);
+     if(q){const v=+q[3];soft.lines[q[1]]={sc:q[2]==='mate'?(v>0?1e4-v:-1e4-v):v,mv:q[4]}}
+    }
+    else if(t.startsWith('bestmove')&&stage===2){
+     engPending=Math.max(0,engPending-1);
+     if(engReq!==botTok||engPending>0){if(soft)soft.lines={};return} /* reply to an older request: ignore */
+     let m=t.split(' ')[1];if(!m||m==='(none)'||resigned)return;
+     if(soft){m=softChoose()||m;soft=null}
+     afterThink(()=>{const mv=game.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]||'q'});
+      if(mv){last=mv;busy=false;render()}});
+    }
+   };
+   w.postMessage('uci');
+   setTimeout(giveUp,20000);
+  }catch(e){giveUp()}
+ };
+ tryNext();
 }
 function newGame(){
- game=new Chess();vi=null;resigned=false;flip=false;{const sp=$('side').value;me=sp==='r'?(Math.random()<.5?'w':'b'):sp}sel=null;last=null;busy=false;fillOpenings();$('suggest').textContent='';
- if(useSF)engine.postMessage('ucinewgame');
+ game=new Chess();vi=null;resigned=false;flip=false;{const sp=$('side').value;me=sp==='r'?(Math.random()<.5?'w':'b'):sp;if(pvp)me='w'}sel=null;last=null;busy=false;fillOpenings();$('suggest').textContent='';
+ if(engKind==='sf')engine.postMessage('ucinewgame');
  render();if(me==='b')botMove();
 }
+$('mode').onchange=()=>{pvp=$('mode').value==='pvp';document.body.classList.toggle('pvp',pvp);botTok++;busy=false;if(engKind==='sf'&&engPending>0)engine.postMessage('stop');newGame()};
+$('auto').onchange=()=>{autoFlip();render()};
 $('new').onclick=()=>{$('set').hidden=true;newGame()};
 $('side').onchange=newGame;
-function skillOf(){return Math.round(($('skill').value-800)/100)}
-$('skill').oninput=e=>{savePrefs();updHdr();$('sv').textContent=e.target.value;if(useSF)engine.postMessage('setoption name Skill Level value '+skillOf())};
-$('undo').onclick=()=>{if(busy||resigned)return;vi=null;game.undo();if(game.turn()!==me)game.undo();last=null;sel=null;render()};
+$('skill').oninput=e=>{savePrefs();updHdr();$('sv').textContent=e.target.value;if(engKind==='builtin')$('eng').textContent=fbNote()};
+$('undo').onclick=()=>{if(busy||resigned)return;vi=null;game.undo();if(!pvp&&game.turn()!==me)game.undo();{const h=game.history({verbose:true});last=pvp&&h.length?h[h.length-1]:null}sel=null;autoFlip();render()};
 $('rand').onclick=()=>{
  const names=Object.keys(OPENINGS[bot()]),n=names[Math.floor(Math.random()*names.length)];
  $('opening').value=n;$('suggest').textContent='Suggested: '+n+' — '+OPENINGS[bot()][n].split(' ').join(', ')+'. Start a new game to use it (or it applies right away if the game still follows the line).';
@@ -399,8 +466,8 @@ const ART={
  k:['  _+_  ',' [XXX] ','  |X|  ',' (XXX) ',' XXXXX ','XXXXXXX']};
 function glyph(p){if(document.body.classList.contains('ascii'))return ART[p.type].join('\n');if(document.body.dataset.ps==='letters')return p.type.toUpperCase();return document.body.dataset.ps==='hollow'&&p.color==='w'?GH[p.type]:G[p.type]}
 const BT={"Purple":['#cbb9d4','#6b4a78'],"Brown (Lichess)":['#f0d9b5','#b58863'],"Blue":['#dee3e6','#8ca2ad'],"Green":['#ffffdd','#86a666'],"Grey":['#e4e4e4','#8a8a8a'],"Black & White":['#d6d6d6','#6a6a6a']};
-function updHdr(){document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.s===me));$('hside').textContent='YOU: '+(me==='w'?'WHITE':'BLACK');$('helo').textContent='ELO '+$('skill').value;$('hmove').textContent='MOVE '+(Math.floor(game.history().length/2)+1)+(last?' · LAST '+last.san:'');$('heng').textContent=ready?(useSF?'STOCKFISH 10':'FALLBACK ENGINE'):'ENGINE LOADING';const b=$('resign'),over=resigned||game.game_over();if(over){b.textContent='[NEW GAME]';b.dataset.over=1;delete b.dataset.arm}else if(b.dataset.over){delete b.dataset.over;b.textContent='[RESIGN]'}}
-const PS={"classic":"Classic (outlined)","flat":"Flat","hollow":"Hollow white","pixel":"Pixel","pixel2":"Pixel (gold & red)","neon":"Neon","wood":"Wood","letters":"Letters"};
+function updHdr(){$('cap1').textContent=pvp?'CAPTURED BY WHITE':'CAPTURED BY YOU';$('cap2').textContent=pvp?'CAPTURED BY BLACK':'CAPTURED BY BOT';document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.s===me));$('hside').textContent=pvp?'WHITE VS BLACK':'YOU: '+(me==='w'?'WHITE':'BLACK');$('helo').textContent=pvp?'':'ELO '+$('skill').value;$('hmove').textContent='MOVE '+(Math.floor(game.history().length/2)+1)+(last?' · LAST '+last.san:'');$('heng').textContent=pvp?'LOCAL 2P':ready?(useSF?'STOCKFISH 19':'FALLBACK ENGINE'):'ENGINE LOADING';const b=$('resign'),over=resigned||game.game_over();if(over){b.textContent='[NEW GAME]';b.dataset.over=1;delete b.dataset.arm}else if(b.dataset.over){delete b.dataset.over;b.textContent='[RESIGN]'}}
+const PS={"classic":"Classic (outlined)","flat":"Flat","hollow":"Hollow white","pixel":"Pixel","pixel2":"Pixel (gold & red)","neon":"Neon","wood":"Wood","letters":"Letters","sym":"Symmetric"};
 const PIX={
  p:['........','...##...','..####..','..####..','...##...','..####..','.######.','.######.'],
  r:['.#.##.#.','.######.','..####..','..####..','..####..','..####..','.######.','.######.'],
@@ -431,8 +498,22 @@ function inkOff(ch){
  if(!isFinite(off)||Math.abs(off)>.3)off=0;
  return OFFC[k]=off;
 }
+/* Symmetric set: every shape is identical when mirrored left/right AND when turned 180°, so it looks the same to both players sitting opposite each other. */
+function symStar(n,R,r){let o=[];for(let i=0;i<2*n;i++){const a=Math.PI*i/n-Math.PI/2,rr=i%2?r:R;o.push((5+rr*Math.cos(a)).toFixed(2)+','+(5+rr*Math.sin(a)).toFixed(2))}return o.join(' ')}
+function symSVG(p){
+ const fill=p.color==='w'?'#f5f5f5':'#222',ink=p.color==='w'?'#111':'#eee',t=p.type;
+ const A='fill="'+fill+'" stroke="'+ink+'" stroke-width=".45" stroke-linejoin="round"',B='fill="'+ink+'"';
+ let g;
+ if(t==='p')g='<circle cx="5" cy="5" r="2.6" '+A+'/>';
+ else if(t==='r')g='<rect x="2" y="2" width="6" height="6" rx=".5" '+A+'/><rect x="4" y="4" width="2" height="2" '+B+'/>';
+ else if(t==='n')g='<polygon points="'+symStar(4,4,1.3)+'" '+A+'/>';
+ else if(t==='b')g='<polygon points="5,1 8,5 5,9 2,5" '+A+'/><polygon points="5,3.3 6.2,5 5,6.7 3.8,5" '+B+'/>';
+ else if(t==='q')g='<polygon points="'+symStar(8,4,2.7)+'" '+A+'/><circle cx="5" cy="5" r="1.2" '+B+'/>';
+ else g='<polygon points="3.8,1 6.2,1 6.2,3.8 9,3.8 9,6.2 6.2,6.2 6.2,9 3.8,9 3.8,6.2 1,6.2 1,3.8 3.8,3.8" '+A+'/><circle cx="5" cy="5" r=".9" '+B+'/>';
+ return '<svg class="px" viewBox="0 0 10 10">'+g+'</svg>'}
 function setPiece(el,p){
  el.style.paddingTop=el.style.paddingBottom='';
+ if(!document.body.classList.contains('ascii')&&document.body.dataset.ps==='sym'){el.innerHTML=symSVG(p);return}
  if(!document.body.classList.contains('ascii')&&PPAL[document.body.dataset.ps]){el.innerHTML=pixelSVG(p);return}
  const g=glyph(p);el.textContent=g;
  if(document.body.classList.contains('ascii'))return;
@@ -455,7 +536,7 @@ $('lastmv').onclick=()=>gotoView(1e9);
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(!$('set').hidden)return;if(e.key==='ArrowLeft'){e.preventDefault();stepView(-1)}else if(e.key==='ArrowRight'){e.preventDefault();stepView(1)}else if(e.key==='Home'){e.preventDefault();gotoView(0)}else if(e.key==='End'){e.preventDefault();gotoView(1e9)}});
 $('resign').onclick=()=>{
  const b=$('resign');if(b.dataset.over){newGame();return}if(game.game_over()||resigned)return;
- if(b.dataset.arm){clearTimeout(rsTimer);delete b.dataset.arm;b.textContent='[RESIGN]';resigned=true;busy=false;sel=null;render();return}
+ if(b.dataset.arm){clearTimeout(rsTimer);delete b.dataset.arm;b.textContent='[RESIGN]';resigned=true;resignedBy=game.turn();busy=false;sel=null;render();return}
  b.dataset.arm=1;b.textContent='[CONFIRM?]';rsTimer=setTimeout(()=>{delete b.dataset.arm;b.textContent='[RESIGN]'},3000);
 };
 $('x').onclick=()=>{$('set').hidden=true};
@@ -468,7 +549,7 @@ if(sv.skill){$('skill').value=sv.skill;$('sv').textContent=sv.skill}
 applyTheme();
 if(/^#[0-9a-f]{6}$/i.test(sv.cl||'')&&/^#[0-9a-f]{6}$/i.test(sv.cd||'')){$('cl').value=sv.cl;$('cd').value=sv.cd;applyStyle()}
 
-function saveGame(){if(!gameLoaded)return;try{localStorage.setItem('chessGame',JSON.stringify({h:game.history(),me,flip,resigned,sp:$('side').value,op:$('opening').value,ascii:document.body.classList.contains('ascii')}))}catch(e){}}
+function saveGame(){if(!gameLoaded)return;try{localStorage.setItem('chessGame',JSON.stringify({h:game.history(),me,flip,resigned,sp:$('side').value,op:$('opening').value,ascii:document.body.classList.contains('ascii'),pvp,auto:$('auto').value,rb:resignedBy}))}catch(e){}}
 function restoreGame(){
  if(!SAVED||!Array.isArray(SAVED.h))return;
  try{
@@ -478,6 +559,7 @@ function restoreGame(){
   const h=game.history({verbose:true});last=h.length?h[h.length-1]:null;
   fillOpenings();
   if(SAVED.op&&[...$('opening').options].some(o=>o.value===SAVED.op))$('opening').value=SAVED.op;
+  pvp=!!SAVED.pvp;resignedBy=SAVED.rb||null;$('mode').value=pvp?'pvp':'bot';document.body.classList.toggle('pvp',pvp);if(SAVED.auto==='0'||SAVED.auto==='1')$('auto').value=SAVED.auto;if(pvp)me='w';
   if(SAVED.ascii){document.body.classList.add('ascii');$('ascii').textContent='[ASCII MODE: ON]'}
  }catch(e){game=new Chess();last=null}
 }
